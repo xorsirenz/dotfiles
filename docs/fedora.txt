@@ -1,0 +1,7 @@
+
+
+sudo dnf install dnf-plugins-core
+sudo dnf copr enable @go-sig/golang-rawhide
+sudo dnf upgrade golang
+
+
