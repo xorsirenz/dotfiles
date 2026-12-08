@@ -4,15 +4,26 @@ local autocmd = vim.api.nvim_create_autocmd
 -- tmux window rename
 local TmuxGroup = augroup("TmuxRenameStatus", { clear = true })
 
-autocmd({ "BufEnter", "VimLeavePre" }, {
+autocmd("BufEnter", {
     group = TmuxGroup,
-    callback = function(args)
-        if args.event == "BufEnter" then
-            local filename = vim.fn.expand("%:t")
-            vim.fn.jobstart({ "tmux", "rename-window", filename }, { detach = true })
-        elseif args.event == "VimLeavePre" then
-            vim.fn.jobstart({ "tmux", "set-window-option", "automatic-rename" }, { detach = true })
-        end
+    callback = function()
+        local filename = vim.fn.expand("%:t")
+        vim.fn.jobstart({
+            "tmux",
+            "rename-window",
+            filename,
+        }, { detach = true })
+    end,
+})
+
+autocmd("VimLeavePre", {
+    group = TmuxGroup,
+    callback = function()
+        vim.fn.jobstart({
+            "tmux",
+            "set-window-option",
+            "automatic-rename",
+        }, { detach = true })
     end,
 })
 
@@ -31,13 +42,13 @@ autocmd("CmdlineLeave", {
     callback = function()
         vim.opt.cmdheight = 0
     end,
-
 })
+
 -- highlight yanked text
-local YankText = augroup("YankText", { clear = true })
+local HighlightYankText = augroup("HighlightYankText", { clear = true })
 
 autocmd("TextYankPost", {
-    group = YankText,
+    group = HighlightYankText,
     pattern = "*",
     callback = function()
         vim.highlight.on_yank({ timeout = 50 })
