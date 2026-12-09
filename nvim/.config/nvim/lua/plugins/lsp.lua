@@ -54,8 +54,18 @@ return {
         vim.lsp.config("lua_ls", {
             settings = {
                 Lua = {
+                    runtime = {
+                        version = "LuaJIT",
+                    },
                     diagnostics = {
                         globals = { "vim" },
+                    },
+                    workspace = {
+                        checkThirdParty = false,
+                        library = vim.api.nvim_get_runtime_file("", true),
+                    },
+                    telemetry = {
+                        enabled = false,
                     },
                 },
             },
@@ -71,6 +81,14 @@ return {
                         unusedparams = true,
                         shadow = true,
                     },
+                    hints = {
+                        assignVariableTypes = true,
+                        compositeLiteralFields = true,
+                        constantValues = true,
+                        functionTypeParameters = true,
+                        parameterNames = true,
+                        rangeVariableTypes = true,
+                    },
                 },
             },
         })
@@ -81,7 +99,18 @@ return {
                 basedpyright = {
                     analysis = {
                         typeCheckingMode = "standard",
+                        autoImportCompletions = true,
+                        diagnosticMode = "openFilesOnly",
                     },
+                },
+            },
+        })
+
+        -- Python linting
+        vim.lsp.config("ruff", {
+            init_options = {
+                settings = {
+                    lineLength = 88,
                 },
             },
         })
@@ -118,10 +147,21 @@ return {
             float = {
                 border = "rounded",
                 source = "if_many",
+                header = "",
+                prefix = "",
             },
         })
 
-        -- LSP keymaps
+        -- NASM specific highlighting
+        vim.api.nvim_create_autocmd("FileType", {
+            pattern = "asm",
+            callback = function(args)
+                vim.b[args.buf].asmsyntax = "nasm"
+                vim.cmd("setlocal syntax=nasm")
+            end,
+        })
+
+        -- LSP keymap
         vim.api.nvim_create_autocmd("LspAttach", {
             callback = function(args)
                 local opts = {
@@ -149,6 +189,20 @@ return {
                 map("n", "<leader>d", vim.diagnostic.open_float, opts)
                 map("n", "[d", vim.diagnostic.goto_prev, opts)
                 map("n", "]d", vim.diagnostic.goto_next, opts)
+
+
+                -- Toggle Diagnostics
+                map("n", "<leader>td", function()
+                    local enabled = vim.b.__diag_enabled
+                    if enabled == nil then enabled = true end
+                    vim.b.__diag_enabled = not enabled
+                    local v = not enabled
+                    vim.diagnostic.config({
+                        signs = v,
+                        virtual_text = v,
+                        underline = v,
+                    })
+                end, { desc = "Toggle LSP Diagnostics" })
 
                 -- Inlay hints
                 map("n", "<leader>uh", function()
